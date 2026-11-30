@@ -6,6 +6,7 @@ import { deleteProject } from './features/projects/projectsSlice'
 import ConfirmDialog from './components/ConfirmDialog'
 import ProjectForm from './components/ProjectForm'
 import ProjectTable from './components/ProjectTable'
+import SearchFilter from './components/SearchFilter'
 import type { Project } from './types'
 
 // Which modal (if any) is open. A union type makes impossible states impossible.
@@ -40,8 +41,21 @@ function App() {
       </header>
 
       <div className="mt-6">
+        <SearchFilter />
+      </div>
+
+      <p className="mt-4 text-sm text-slate-500" aria-live="polite">
+        Showing {projects.length} of {stats.total} projects
+      </p>
+
+      <div className="mt-2">
         <ProjectTable
           projects={projects}
+          emptyMessage={
+            stats.total === 0
+              ? 'No projects yet. Click "Add project" to create one.'
+              : 'No projects match your search or filters.'
+          }
           onEdit={(project) => setForm({ mode: 'edit', project })}
           onDelete={setDeleting}
         />

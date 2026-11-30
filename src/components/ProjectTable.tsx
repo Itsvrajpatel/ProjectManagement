@@ -6,6 +6,7 @@ interface ProjectTableProps {
   projects: Project[]
   onEdit: (project: Project) => void
   onDelete: (project: Project) => void
+  emptyMessage?: string
 }
 
 const formatDate = (iso: string) =>
@@ -15,11 +16,16 @@ const formatDate = (iso: string) =>
     day: 'numeric',
   })
 
-export default function ProjectTable({ projects, onEdit, onDelete }: ProjectTableProps) {
+export default function ProjectTable({
+  projects,
+  onEdit,
+  onDelete,
+  emptyMessage = 'No projects found.',
+}: ProjectTableProps) {
   if (projects.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-slate-700">
-        No projects found.
+        {emptyMessage}
       </div>
     )
   }
