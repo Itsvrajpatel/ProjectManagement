@@ -1,50 +1,72 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from './app/hooks'
-import {
-  selectFilteredProjects,
-  selectStats,
-} from './features/projects/selectors'
-import { addProject, deleteProject } from './features/projects/projectsSlice'
+import { selectFilteredProjects, selectStats } from './features/projects/selectors'
+import { deleteProject } from './features/projects/projectsSlice'
+import ConfirmDialog from './components/ConfirmDialog'
+import ProjectForm from './components/ProjectForm'
+import ProjectTable from './components/ProjectTable'
+import type { Project } from './types'
 
-// Phase 2 checkpoint: an UNSTYLED view that proves the Redux store works.
-// This whole file is replaced by the real layout in Phases 3-6.
+// Which modal (if any) is open. A union type makes impossible states impossible.
+type FormState = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; project: Project }
+
+// Phase 3: basic layout + CRUD. Search/filter (Phase 4), charts (Phase 6)
+// and the full responsive layout (Phase 7) come later.
 function App() {
   const dispatch = useAppDispatch()
   const projects = useAppSelector(selectFilteredProjects)
   const stats = useAppSelector(selectStats)
 
+  const [form, setForm] = useState<FormState>({ mode: 'closed' })
+  const [deleting, setDeleting] = useState<Project | null>(null)
+
+  const closeForm = () => setForm({ mode: 'closed' })
+
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-bold">Project Dashboard (Phase 2 checkpoint)</h1>
-      <p className="mt-1 text-slate-500">
-        Total: {stats.total} | Planning: {stats.Planning} | In Progress:{' '}
-        {stats['In Progress']} | On Hold: {stats['On Hold']} | Completed:{' '}
-        {stats.Completed}
-      </p>
+    <main className="mx-auto max-w-5xl p-4 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
+          <p className="text-sm text-slate-500">{stats.total} projects in total</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setForm({ mode: 'add' })}
+          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+          <Plus size={16} /> Add project
+        </button>
+      </header>
 
-      <button
-        className="mt-4 rounded bg-indigo-600 px-3 py-1 text-white"
-        onClick={() =>
-          dispatch(addProject({ name: `Test Project ${Date.now() % 1000}`, status: 'Planning' }))
-        }
-      >
-        Add test project
-      </button>
+      <div className="mt-6">
+        <ProjectTable
+          projects={projects}
+          onEdit={(project) => setForm({ mode: 'edit', project })}
+          onDelete={setDeleting}
+        />
+      </div>
 
-      <ul className="mt-4 space-y-1">
-        {projects.map((p) => (
-          <li key={p.id} className="flex items-center justify-between border-b py-1">
-            <span>
-              {p.name} - {p.status} - {new Date(p.createdAt).toLocaleDateString()}
-            </span>
-            <button
-              className="text-red-600"
-              onClick={() => dispatch(deleteProject(p.id))}
-            >
-              delete
-            </button>
-          </li>
-        ))}
-      </ul>
+      {form.mode !== 'closed' && (
+        <ProjectForm
+          // key forces a fresh form state when switching between projects
+          key={form.mode === 'edit' ? form.project.id : 'new'}
+          project={form.mode === 'edit' ? form.project : undefined}
+          onClose={closeForm}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete project?"
+          message={`"${deleting.name}" will be permanently removed. This can't be undone.`}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            dispatch(deleteProject(deleting.id))
+            setDeleting(null)
+          }}
+        />
+      )}
     </main>
   )
 }
