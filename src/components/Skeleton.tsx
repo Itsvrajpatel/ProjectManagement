@@ -11,10 +11,10 @@ export function Skeleton({ className = '' }: { className?: string }) {
 export default function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading projects">
-      <div className="mt-6 grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,3fr)]">
+      <div className="mt-6 grid gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,3fr)]">
         <Skeleton className="h-40 rounded-xl" />
-        <div className="grid grid-cols-3 gap-3">
-          {Array.from({ length: 3 }, (_, i) => (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-40 rounded-xl" />
           ))}
         </div>

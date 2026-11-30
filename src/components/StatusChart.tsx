@@ -1,6 +1,7 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { useAppSelector } from '../app/hooks'
 import { selectStats } from '../features/projects/selectors'
+import { useStatusFilter } from '../hooks/useStatusFilter'
 import { CHART_ORDER, STATUS_COLOR } from '../statusColors'
 
 interface TooltipProps {
@@ -20,6 +21,7 @@ function ChartTooltip({ active, payload }: TooltipProps) {
 
 export default function StatusChart() {
   const stats = useAppSelector(selectStats)
+  const { active, toggle } = useStatusFilter()
   const data = CHART_ORDER.map((status) => ({
     name: status,
     value: stats[status],
@@ -38,7 +40,7 @@ export default function StatusChart() {
         <p className="py-8 text-center text-sm text-ink-muted">No projects to chart yet.</p>
       ) : (
         <>
-          <div className="relative mt-2 h-48">
+          <div className="relative mt-2 h-48 [&_.recharts-pie-sector]:cursor-pointer">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -50,9 +52,16 @@ export default function StatusChart() {
                   paddingAngle={2} // the 2px surface gap between segments
                   stroke="none"
                   cornerRadius={4}
+                  // click a segment to filter the list; click it again to clear
+                  onClick={(_segment, index: number) => toggle(drawn[index].name)}
                 >
                   {drawn.map((d) => (
-                    <Cell key={d.name} fill={STATUS_COLOR[d.name]} />
+                    <Cell
+                      key={d.name}
+                      fill={STATUS_COLOR[d.name]}
+                      // when a status is selected, fade the other segments
+                      fillOpacity={active === 'All' || active === d.name ? 1 : 0.3}
+                    />
                   ))}
                 </Pie>
                 <Tooltip content={<ChartTooltip />} />
@@ -67,22 +76,36 @@ export default function StatusChart() {
           </div>
 
           {/* Legend with visible values: identity is never colour-only */}
-          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-            {data.map((d) => (
-              <li key={d.name} className="flex items-center gap-2">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: STATUS_COLOR[d.name] }}
-                />
-                <span className="truncate text-ink-muted">{d.name}</span>
-                <span className="ml-auto font-medium tabular-nums">
-                  {d.value}
-                  <span className="ml-1 text-xs font-normal text-ink-muted">
-                    {Math.round((d.value / stats.total) * 100)}%
-                  </span>
-                </span>
-              </li>
-            ))}
+          {/* The legend doubles as the keyboard-accessible way to filter */}
+          <ul className="mt-3 grid grid-cols-2 gap-1 text-sm">
+            {data.map((d) => {
+              const selected = active === d.name
+              return (
+                <li key={d.name}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(d.name)}
+                    aria-pressed={selected}
+                    aria-label={`Filter by ${d.name}`}
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-surface-2 ${
+                      selected ? 'bg-surface-2 font-semibold' : ''
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: STATUS_COLOR[d.name] }}
+                    />
+                    <span className="truncate text-ink-muted">{d.name}</span>
+                    <span className="ml-auto font-medium tabular-nums">
+                      {d.value}
+                      <span className="ml-1 text-xs font-normal text-ink-muted">
+                        {Math.round((d.value / stats.total) * 100)}%
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
 
           {/* Table view for screen readers and anyone who prefers numbers */}
