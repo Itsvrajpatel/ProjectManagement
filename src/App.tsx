@@ -6,6 +6,7 @@ import { deleteProject } from './features/projects/projectsSlice'
 import ActivityFeed from './components/ActivityFeed'
 import ConfirmDialog from './components/ConfirmDialog'
 import ConnectionBadge from './components/ConnectionBadge'
+import DashboardSkeleton from './components/Skeleton'
 import ProjectForm from './components/ProjectForm'
 import ProjectTable from './components/ProjectTable'
 import SearchFilter from './components/SearchFilter'
@@ -13,6 +14,7 @@ import StatCards from './components/StatCards'
 import StatusChart from './components/StatusChart'
 import ThemeToggle from './components/ThemeToggle'
 import { useProjectSocket } from './hooks/useProjectSocket'
+import { useSimulatedLoad } from './hooks/useSimulatedLoad'
 import { useTheme } from './hooks/useTheme'
 import type { Project } from './types'
 
@@ -25,6 +27,7 @@ function App() {
   const stats = useAppSelector(selectStats)
   const connection = useProjectSocket()
   const { theme, toggleTheme } = useTheme()
+  const loading = useSimulatedLoad(600)
 
   const [form, setForm] = useState<FormState>({ mode: 'closed' })
   const [deleting, setDeleting] = useState<Project | null>(null)
@@ -38,7 +41,7 @@ function App() {
           <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
           <p className="text-sm text-slate-500">{stats.total} projects in total</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <ConnectionBadge status={connection} />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button
@@ -51,37 +54,43 @@ function App() {
         </div>
       </header>
 
-      <div className="mt-6">
-        <StatCards />
-      </div>
+      {loading ? (
+        <DashboardSkeleton />
+      ) : (
+        <>
+          <div className="mt-6">
+            <StatCards />
+          </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        {/* Main column: search, filters and the project table */}
-        <div className="space-y-4 lg:col-span-2">
-          <SearchFilter />
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            {/* Main column: search, filters and the project table */}
+            <div className="space-y-4 lg:col-span-2">
+              <SearchFilter />
 
-          <p className="text-sm text-slate-500" aria-live="polite">
-            Showing {projects.length} of {stats.total} projects
-          </p>
+              <p className="text-sm text-slate-500" aria-live="polite">
+                Showing {projects.length} of {stats.total} projects
+              </p>
 
-          <ProjectTable
-            projects={projects}
-            emptyMessage={
-              stats.total === 0
-                ? 'No projects yet. Click "Add project" to create one.'
-                : 'No projects match your search or filters.'
-            }
-            onEdit={(project) => setForm({ mode: 'edit', project })}
-            onDelete={setDeleting}
-          />
-        </div>
+              <ProjectTable
+                projects={projects}
+                emptyMessage={
+                  stats.total === 0
+                    ? 'No projects yet. Click "Add project" to create one.'
+                    : 'No projects match your search or filters.'
+                }
+                onEdit={(project) => setForm({ mode: 'edit', project })}
+                onDelete={setDeleting}
+              />
+            </div>
 
-        {/* Side column: chart and live activity */}
-        <aside className="space-y-6">
-          <StatusChart />
-          <ActivityFeed />
-        </aside>
-      </div>
+            {/* Side column: chart and live activity */}
+            <aside className="space-y-6">
+              <StatusChart />
+              <ActivityFeed />
+            </aside>
+          </div>
+        </>
+      )}
 
       {form.mode !== 'closed' && (
         <ProjectForm
