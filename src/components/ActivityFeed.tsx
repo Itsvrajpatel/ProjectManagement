@@ -32,14 +32,14 @@ export default function ActivityFeed() {
   return (
     <section
       aria-label="Live activity"
-      className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      className="rounded-xl border border-line bg-surface p-4"
     >
       <h2 className="flex items-center gap-2 text-sm font-semibold">
         <Radio size={14} aria-hidden="true" /> Live activity
       </h2>
 
       {activity.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-500">
+        <p className="py-8 text-center text-sm text-ink-muted">
           Waiting for live updates...
         </p>
       ) : (
@@ -48,11 +48,11 @@ export default function ActivityFeed() {
             <li key={a.id} className="text-sm">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="truncate font-medium">{a.projectName}</span>
-                <span className="shrink-0 text-xs text-slate-500">
+                <span className="shrink-0 text-xs text-ink-muted">
                   {timeAgo(a.timestamp, now)}
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                 <span>{a.from}</span>
                 <span aria-label="changed to">→</span>
                 <StatusBadge status={a.to} />

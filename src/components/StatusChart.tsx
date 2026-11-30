@@ -12,7 +12,7 @@ function ChartTooltip({ active, payload }: TooltipProps) {
   const item = payload?.[0]
   if (!active || !item) return null
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-md dark:border-slate-700 dark:bg-slate-800">
+    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-md">
       <span className="font-medium">{String(item.name)}</span>: {String(item.value)}
     </div>
   )
@@ -30,12 +30,12 @@ export default function StatusChart() {
   return (
     <section
       aria-label="Status distribution"
-      className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      className="rounded-xl border border-line bg-surface p-4"
     >
       <h2 className="text-sm font-semibold">Status distribution</h2>
 
       {stats.total === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-500">No projects to chart yet.</p>
+        <p className="py-8 text-center text-sm text-ink-muted">No projects to chart yet.</p>
       ) : (
         <>
           <div className="relative mt-2 h-48">
@@ -61,8 +61,8 @@ export default function StatusChart() {
 
             {/* Total in the donut hole */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold tabular-nums">{stats.total}</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">projects</span>
+              <span className="font-display text-2xl font-bold tabular-nums">{stats.total}</span>
+              <span className="text-xs text-ink-muted">projects</span>
             </div>
           </div>
 
@@ -74,10 +74,10 @@ export default function StatusChart() {
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: STATUS_COLOR[d.name] }}
                 />
-                <span className="truncate text-slate-600 dark:text-slate-300">{d.name}</span>
+                <span className="truncate text-ink-muted">{d.name}</span>
                 <span className="ml-auto font-medium tabular-nums">
                   {d.value}
-                  <span className="ml-1 text-xs font-normal text-slate-500">
+                  <span className="ml-1 text-xs font-normal text-ink-muted">
                     {Math.round((d.value / stats.total) * 100)}%
                   </span>
                 </span>
@@ -86,7 +86,7 @@ export default function StatusChart() {
           </ul>
 
           {/* Table view for screen readers and anyone who prefers numbers */}
-          <details className="mt-3 text-xs text-slate-500">
+          <details className="mt-3 text-xs text-ink-muted">
             <summary className="cursor-pointer select-none">View as table</summary>
             <table className="mt-2 w-full text-left">
               <thead>

@@ -11,7 +11,7 @@ export default function ConnectionBadge({ status }: { status: ConnectionStatus }
   return (
     <span
       role="status"
-      className={`inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium dark:border-slate-800 dark:bg-slate-900 ${c.text}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium ${c.text}`}
     >
       <span className="relative flex h-2 w-2">
         {c.pulse && (

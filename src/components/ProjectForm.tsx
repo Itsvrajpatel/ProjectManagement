@@ -13,7 +13,7 @@ interface ProjectFormProps {
 }
 
 const inputClass =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-800'
+  'mt-1 w-full rounded-lg border border-line-input bg-surface px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30'
 
 export default function ProjectForm({ project, onClose }: ProjectFormProps) {
   const dispatch = useAppDispatch()
@@ -52,7 +52,7 @@ export default function ProjectForm({ project, onClose }: ProjectFormProps) {
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
         <div>
           <label htmlFor="pf-name" className="text-sm font-medium">
-            Name <span className="text-red-500">*</span>
+            Name <span className="text-danger">*</span>
           </label>
           <input
             id="pf-name"
@@ -67,7 +67,7 @@ export default function ProjectForm({ project, onClose }: ProjectFormProps) {
             className={inputClass}
           />
           {error && (
-            <p id="pf-name-error" role="alert" className="mt-1 text-xs text-red-600">
+            <p id="pf-name-error" role="alert" className="mt-1 text-xs text-danger">
               {error}
             </p>
           )}
@@ -120,13 +120,13 @@ export default function ProjectForm({ project, onClose }: ProjectFormProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             {isEdit ? 'Save changes' : 'Add project'}
           </button>

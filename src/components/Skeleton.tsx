@@ -2,7 +2,7 @@
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`rounded-lg bg-slate-200 motion-safe:animate-pulse dark:bg-slate-800 ${className}`}
+      className={`rounded-lg bg-line motion-safe:animate-pulse ${className}`}
     />
   )
 }
@@ -18,7 +18,7 @@ export default function DashboardSkeleton() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="space-y-3 lg:col-span-2">
+        <div className="space-y-4 lg:col-span-2">
           <Skeleton className="h-10" />
           <Skeleton className="h-8 w-2/3" />
           {Array.from({ length: 6 }, (_, i) => (

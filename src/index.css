@@ -1,34 +1,132 @@
+@import "@fontsource-variable/bricolage-grotesque"; /* display: headings and big numbers */
+@import "@fontsource-variable/figtree"; /* text: everything else */
 @import "tailwindcss";
 
 /* Class-based dark mode (a `dark` class is toggled on <html> by useTheme) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Status colours = categorical slots 1-4 of the validated dataviz palette
- * (blue, orange, aqua, yellow). The dark values are re-stepped for the dark
- * surface. One colour per status, used by badges, stat cards and the chart.
- */
+/* ==========================================================================
+   DESIGN SYSTEM
+   --------------------------------------------------------------------------
+   Colour   Components use SEMANTIC tokens (bg-surface, text-ink-muted,
+            border-line ...). They flip automatically in dark mode, so
+            components should not need `dark:` variants for colour.
+            Raw palettes (slate-*, indigo-*) are not used in components.
+   Type     Bricolage Grotesque for headings and key numbers, Figtree for UI
+            text. Sizes: text-xs (meta) / text-sm (UI + body) / text-lg
+            (dialog title) / text-2xl (page title, stat values).
+            Weights: font-medium (labels), font-semibold (headings).
+   Space    4px grid (Tailwind's default step). Use only these steps:
+              1  = 4px   hairline gaps (icon + label)
+              2  = 8px   related items (badge rows, button groups)
+              3  = 12px  items inside a card, list item gaps
+              4  = 16px  card padding, gaps between controls
+              6  = 24px  gaps between sections / dialog padding
+              8  = 32px  empty states
+            Half steps (0.5 / 1.5 / 2.5) are for micro-adjustments inside
+            pills and touch targets only.
+   Shape    rounded-lg = controls, rounded-xl = cards, rounded-full = pills.
+   ========================================================================== */
+
+@theme static {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
+
+  /* Brand: violet. Deliberately NOT one of the four status hues
+     (blue / orange / aqua / yellow), so "brand" never reads as a status. */
+  --color-brand-50: #f4f1ff;
+  --color-brand-100: #ebe6ff;
+  --color-brand-200: #d9d0ff;
+  --color-brand-300: #bfb1fa;
+  --color-brand-400: #9887ef;
+  --color-brand-500: #7f66ea;
+  --color-brand-600: #6a4ce2; /* primary buttons, white text = 5.6:1 */
+  --color-brand-700: #5a3fc8; /* hover */
+  --color-brand-800: #4a33a4;
+  --color-brand-900: #3b2a82;
+}
+
+/* Semantic tokens: the value is chosen per theme in :root / .dark below. */
+@theme inline {
+  --color-canvas: var(--canvas); /* page background */
+  --color-surface: var(--surface); /* cards, dialogs, inputs */
+  --color-surface-2: var(--surface-2); /* table head, hover, subtle fills */
+  --color-line: var(--line); /* decorative borders and dividers */
+  --color-line-input: var(--line-input); /* input borders (>= 3:1 vs surface) */
+  --color-ink: var(--ink); /* primary text */
+  --color-ink-muted: var(--ink-muted); /* secondary text (>= 6:1 everywhere) */
+  --color-accent: var(--accent); /* brand-coloured text and icon hovers */
+  --color-danger: var(--danger); /* destructive text and errors */
+}
+
 :root {
   color-scheme: light;
+  --canvas: #f6f6fb;
+  --surface: #ffffff;
+  --surface-2: #f0f0f7;
+  --line: #e3e3ee;
+  --line-input: #8a89a3;
+  --ink: #16151f;
+  --ink-muted: #5a5870;
+  --accent: #5a3fc8;
+  --danger: #dc2626;
+  --ring: #6a4ce2; /* keyboard focus */
+
+  /* Status colours = categorical slots 1-4 of the validated dataviz palette
+     (blue, orange, aqua, yellow), used by badges, stat cards and the chart. */
   --status-planning: #257de0;
   --status-progress: #f47230;
   --status-completed: #00b894;
   --status-hold: #f2a600;
-  --chart-surface: #ffffff;
 }
+
 .dark {
   color-scheme: dark;
+  --canvas: #0e0d14;
+  --surface: #17161f;
+  --surface-2: #201f2b;
+  --line: #2b2a38;
+  --line-input: #77768f;
+  --ink: #f0eff6;
+  --ink-muted: #a3a1b5;
+  --accent: #b4a7f5;
+  --danger: #f87171;
+  --ring: #9887ef;
+
+  /* the same four hues, re-stepped for the dark surface */
   --status-planning: #338ced;
   --status-progress: #e76624;
   --status-completed: #00a888;
   --status-hold: #d28e05;
-  --chart-surface: #0f172a;
 }
 
-/* Highlights a table row when a live update changes it */
+/* Base ---------------------------------------------------------------- */
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it) */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Highlights a table row or card when a live update changes it */
 @keyframes row-flash {
   from {
-    background-color: rgb(99 102 241 / 0.3);
+    background-color: color-mix(in srgb, var(--ring) 30%, transparent);
   }
   to {
     background-color: transparent;
@@ -43,15 +141,4 @@
   .row-flash {
     animation: none;
   }
-}
-
-/* Visible keyboard focus everywhere (mouse clicks don't show it) */
-:focus-visible {
-  outline: 2px solid #6366f1;
-  outline-offset: 2px;
-}
-
-body {
-  margin: 0;
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
 }

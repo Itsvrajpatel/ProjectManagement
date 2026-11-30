@@ -58,7 +58,7 @@ export default function SearchFilter() {
         <div className="relative flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
           />
           <input
             type="search"
@@ -66,7 +66,7 @@ export default function SearchFilter() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Search by project name or owner..."
             aria-label="Search projects"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-line-input bg-surface py-2 pl-9 pr-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30"
           />
         </div>
 
@@ -74,7 +74,7 @@ export default function SearchFilter() {
           value={sort}
           onChange={(e) => dispatch(setSort(e.target.value as SortOption))}
           aria-label="Sort projects"
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900"
+          className="rounded-lg border border-line-input bg-surface px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30"
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -95,8 +95,8 @@ export default function SearchFilter() {
               onClick={() => dispatch(setStatusFilter(c.value))}
               className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
                 active
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-600 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                  ? 'border-brand-600 bg-brand-600 text-white'
+                  : 'border-line-input bg-surface text-ink-muted hover:border-brand-400'
               }`}
             >
               {c.label} <span className="opacity-70">{c.count}</span>
@@ -108,7 +108,7 @@ export default function SearchFilter() {
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 px-2 py-1 text-sm text-slate-500 hover:text-red-600"
+            className="inline-flex items-center gap-1 px-2 py-1 text-sm text-ink-muted hover:text-danger"
           >
             <X size={14} /> Clear filters
           </button>
