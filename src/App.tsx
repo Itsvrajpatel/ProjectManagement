@@ -107,7 +107,7 @@ function App() {
               {/* Side column: chart and live activity (side by side on tablets) */}
               <aside
                 aria-label="Insights"
-                className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-1"
+                className="grid content-start items-start gap-6 md:grid-cols-2 xl:grid-cols-1"
               >
                 <StatusChart />
                 <ActivityFeed />
