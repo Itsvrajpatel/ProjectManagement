@@ -17,8 +17,8 @@ export default function DashboardSkeleton() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-4">
           <Skeleton className="h-10" />
           <Skeleton className="h-8 w-2/3" />
           {Array.from({ length: 6 }, (_, i) => (

@@ -35,11 +35,25 @@ function App() {
   const closeForm = () => setForm({ mode: 'closed' })
 
   return (
-    <main className="mx-auto max-w-7xl p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {/* Keyboard users can jump past the header controls */}
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+      >
+        Skip to projects
+      </a>
+
+      {/* Header: one clear title, one primary action, quiet utilities */}
+      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
-          <p className="text-sm text-ink-muted">{stats.total} projects in total</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-accent">
+            Workspace overview
+          </p>
+          <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Projects</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            {stats.total} projects · {stats['In Progress']} in progress
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ConnectionBadge status={connection} />
@@ -47,50 +61,61 @@ function App() {
           <button
             type="button"
             onClick={() => setForm({ mode: 'add' })}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
           >
             <Plus size={16} /> Add project
           </button>
         </div>
       </header>
 
-      {loading ? (
-        <DashboardSkeleton />
-      ) : (
-        <>
-          <div className="mt-6">
-            <StatCards />
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            {/* Main column: search, filters and the project table */}
-            <div className="space-y-4 lg:col-span-2">
-              <SearchFilter />
-
-              <p className="text-sm text-ink-muted" aria-live="polite">
-                Showing {projects.length} of {stats.total} projects
-              </p>
-
-              <ProjectTable
-                projects={projects}
-                emptyMessage={
-                  stats.total === 0
-                    ? 'No projects yet. Click "Add project" to create one.'
-                    : 'No projects match your search or filters.'
-                }
-                onEdit={(project) => setForm({ mode: 'edit', project })}
-                onDelete={setDeleting}
-              />
+      <div id="content">
+        {loading ? (
+          <DashboardSkeleton />
+        ) : (
+          <>
+            <div className="mt-6">
+              <StatCards />
             </div>
 
-            {/* Side column: chart and live activity */}
-            <aside className="space-y-6">
-              <StatusChart />
-              <ActivityFeed />
-            </aside>
-          </div>
-        </>
-      )}
+            {/* Table gets all the flexible width; the sidebar is a fixed 22rem on xl */}
+            <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+              {/* Main column: the thing people came here to work with */}
+              <section aria-labelledby="projects-heading" className="min-w-0 space-y-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 id="projects-heading" className="text-lg font-semibold">
+                    All projects
+                  </h2>
+                  <p className="text-sm text-ink-muted tabular-nums" aria-live="polite">
+                    Showing {projects.length} of {stats.total} projects
+                  </p>
+                </div>
+
+                <SearchFilter />
+
+                <ProjectTable
+                  projects={projects}
+                  emptyMessage={
+                    stats.total === 0
+                      ? 'No projects yet. Click "Add project" to create one.'
+                      : 'No projects match your search or filters.'
+                  }
+                  onEdit={(project) => setForm({ mode: 'edit', project })}
+                  onDelete={setDeleting}
+                />
+              </section>
+
+              {/* Side column: chart and live activity (side by side on tablets) */}
+              <aside
+                aria-label="Insights"
+                className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-1"
+              >
+                <StatusChart />
+                <ActivityFeed />
+              </aside>
+            </div>
+          </>
+        )}
+      </div>
 
       {form.mode !== 'closed' && (
         <ProjectForm

@@ -5,7 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Project management dashboard with live status updates." />
-    <meta name="theme-color" content="#6a4ce2" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f6fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0d14" media="(prefers-color-scheme: dark)" />
     <title>Project Dashboard</title>
     <script>
       // Apply the saved/OS theme before first paint to avoid a light-mode flash.
@@ -17,6 +19,7 @@
     </script>
   </head>
   <body>
+    <noscript>This dashboard needs JavaScript to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

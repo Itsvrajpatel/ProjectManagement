@@ -22,7 +22,7 @@
               3  = 12px  items inside a card, list item gaps
               4  = 16px  card padding, gaps between controls
               6  = 24px  gaps between sections / dialog padding
-              8  = 32px  empty states
+              8  = 32px  empty states, major page gaps, page padding on desktop
             Half steps (0.5 / 1.5 / 2.5) are for micro-adjustments inside
             pills and touch targets only.
    Shape    rounded-lg = controls, rounded-xl = cards, rounded-full = pills.
