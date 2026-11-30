@@ -123,6 +123,16 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Chart graphics are not keyboard targets (the legend is), so never draw a
+   focus box around a clicked segment or the chart surface. */
+.recharts-wrapper,
+.recharts-wrapper :focus,
+.recharts-wrapper :focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible {
+  outline: none;
+}
+
 /* Highlights a table row or card when a live update changes it */
 @keyframes row-flash {
   from {

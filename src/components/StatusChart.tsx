@@ -64,13 +64,16 @@ export default function StatusChart() {
         <>
           <div className="relative mt-2 h-48 [&_.recharts-pie-sector]:cursor-pointer">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
+              {/* accessibilityLayer off: it makes the chart focusable, which drew a
+                  focus box on click. Keyboard users use the legend and KPI cards. */}
+              <PieChart accessibilityLayer={false}>
                 <Pie
                   data={drawn}
                   dataKey="value"
                   nameKey="name"
                   innerRadius="52%"
                   outerRadius="80%" // leaves room beside the ring for the tooltip
+                  rootTabIndex={-1} // keep the donut out of the Tab order (legend + KPI cards are the keyboard path)
                   paddingAngle={2} // the 2px surface gap between segments
                   stroke="none"
                   cornerRadius={4}
