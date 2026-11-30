@@ -133,6 +133,89 @@ h3 {
   outline: none;
 }
 
+/* Dropdowns ------------------------------------------------------------
+   Opt in to customizable selects so the open list (the "drawer") can be
+   themed: rounded corners, theme surface, theme text and hover colours.
+   Browsers without support keep the native list; nothing breaks. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  /* the chevron follows the text colour and flips while open */
+  select {
+    gap: 0.5rem;
+  }
+  select::picker-icon {
+    color: var(--ink-muted);
+    margin-left: auto; /* chevron at the far right, also in full-width fields */
+    transition: rotate 150ms ease;
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  /* the open list */
+  ::picker(select) {
+    box-sizing: border-box;
+    margin-block: 0.25rem; /* small gap under the button */
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem; /* same family as cards (rounded-xl) */
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35);
+  }
+
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem; /* rounded rows inside the rounded list */
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  select option:is(:hover, :focus-visible) {
+    background: var(--surface-2);
+    outline: none;
+  }
+  select option:checked {
+    background: color-mix(in srgb, var(--ring) 16%, transparent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  select option::checkmark {
+    color: var(--accent);
+  }
+
+  /* gentle open animation (skipped for reduced-motion users) */
+  @media (prefers-reduced-motion: no-preference) {
+    ::picker(select) {
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        opacity 150ms ease,
+        transform 150ms ease,
+        overlay 150ms allow-discrete,
+        display 150ms allow-discrete;
+    }
+    /* the open state hangs off the <select> (`:open`), because the CSS
+       optimizer rejects a pseudo-class placed after ::picker() */
+    select:open::picker(select) {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      select:open::picker(select) {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+  }
+}
+
 /* Highlights a table row or card when a live update changes it */
 @keyframes row-flash {
   from {
