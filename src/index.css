@@ -1,7 +1,29 @@
 @import "tailwindcss";
 
-/* Class-based dark mode (we toggle a `dark` class on <html> in a later phase) */
+/* Class-based dark mode (a `dark` class is toggled on <html> by useTheme) */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Status colours = categorical slots 1-4 of the validated dataviz palette
+ * (blue, orange, aqua, yellow). The dark values are re-stepped for the dark
+ * surface. One colour per status, used by badges, stat cards and the chart.
+ */
+:root {
+  color-scheme: light;
+  --status-planning: #257de0;
+  --status-progress: #f47230;
+  --status-completed: #00b894;
+  --status-hold: #f2a600;
+  --chart-surface: #ffffff;
+}
+.dark {
+  color-scheme: dark;
+  --status-planning: #338ced;
+  --status-progress: #e76624;
+  --status-completed: #00a888;
+  --status-hold: #d28e05;
+  --chart-surface: #0f172a;
+}
 
 /* Highlights a table row when a live update changes it */
 @keyframes row-flash {

@@ -1,15 +1,18 @@
+import { STATUS_COLOR } from '../statusColors'
 import type { ProjectStatus } from '../types'
 
-const STYLES: Record<ProjectStatus, string> = {
-  Planning: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
-  'In Progress': 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
-  'On Hold': 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  Completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-}
-
+/**
+ * The colour lives on the dot and a faint tint; the text stays in the normal
+ * text ink so it is always readable.
+ */
 export default function StatusBadge({ status }: { status: ProjectStatus }) {
+  const color = STATUS_COLOR[status]
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${STYLES[status]}`}>
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200"
+      style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)` }}
+    >
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       {status}
     </span>
   )
