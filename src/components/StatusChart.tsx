@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
+import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts'
+import type { PieSectorDataItem } from 'recharts'
 import { useAppSelector } from '../app/hooks'
 import { selectStats } from '../features/projects/selectors'
 import { useStatusFilter } from '../hooks/useStatusFilter'
@@ -7,6 +8,7 @@ import { CHART_ORDER, STATUS_COLOR } from '../statusColors'
 import type { ProjectStatus } from '../types'
 
 const RING_GAP = 8 // px between the ring's edge and the tooltip
+const ZOOM = 1.07 // how much the hovered segment grows
 
 // Where the hover tooltip goes. It is always placed BESIDE the ring (never over
 // the hole or the segments), at the height of the hovered segment.
@@ -27,7 +29,7 @@ interface SectorGeometry {
 
 export default function StatusChart() {
   const stats = useAppSelector(selectStats)
-  const { active, toggle } = useStatusFilter()
+  const { active, toggle, startPreview, endPreview } = useStatusFilter()
   const [tip, setTip] = useState<HoverTip | null>(null)
 
   const showTip = (sector: SectorGeometry, status: ProjectStatus, value: number) => {
@@ -72,12 +74,30 @@ export default function StatusChart() {
                   paddingAngle={2} // the 2px surface gap between segments
                   stroke="none"
                   cornerRadius={4}
-                  // click a segment to filter the list; click it again to clear
-                  onClick={(_segment, index: number) => toggle(drawn[index].name)}
-                  onMouseEnter={(sector: SectorGeometry, index: number) =>
+                  // Hovering a segment filters the list; leaving restores the old filter.
+                  onMouseEnter={(sector: SectorGeometry, index: number) => {
+                    startPreview(drawn[index].name)
                     showTip(sector, drawn[index].name, drawn[index].value)
-                  }
-                  onMouseLeave={() => setTip(null)}
+                  }}
+                  onMouseLeave={() => {
+                    endPreview()
+                    setTip(null)
+                  }}
+                  // The hovered (or selected) segment zooms out from the donut's centre.
+                  shape={(props: PieSectorDataItem, index?: string | number) => {
+                    const zoomed = active === drawn[Number(index)]?.name
+                    return (
+                      <g
+                        style={{
+                          transformOrigin: `${props.cx}px ${props.cy}px`,
+                          transform: zoomed ? `scale(${ZOOM})` : 'scale(1)',
+                          transition: 'transform 180ms ease-out',
+                        }}
+                      >
+                        <Sector {...props} />
+                      </g>
+                    )
+                  }}
                 >
                   {drawn.map((d) => (
                     <Cell
