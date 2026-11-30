@@ -1,27 +1,47 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { useState } from 'react'
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { useAppSelector } from '../app/hooks'
 import { selectStats } from '../features/projects/selectors'
 import { useStatusFilter } from '../hooks/useStatusFilter'
 import { CHART_ORDER, STATUS_COLOR } from '../statusColors'
+import type { ProjectStatus } from '../types'
 
-interface TooltipProps {
-  active?: boolean
-  payload?: ReadonlyArray<{ name?: string | number; value?: unknown }>
+const RING_GAP = 8 // px between the ring's edge and the tooltip
+
+// Where the hover tooltip goes. It is always placed BESIDE the ring (never over
+// the hole or the segments), at the height of the hovered segment.
+interface HoverTip {
+  status: ProjectStatus
+  value: number
+  x: number
+  y: number
+  side: 'left' | 'right'
 }
 
-function ChartTooltip({ active, payload }: TooltipProps) {
-  const item = payload?.[0]
-  if (!active || !item) return null
-  return (
-    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-xs shadow-md">
-      <span className="font-medium">{String(item.name)}</span>: {String(item.value)}
-    </div>
-  )
+interface SectorGeometry {
+  cx?: number
+  cy?: number
+  midAngle?: number
+  outerRadius?: number
 }
 
 export default function StatusChart() {
   const stats = useAppSelector(selectStats)
   const { active, toggle } = useStatusFilter()
+  const [tip, setTip] = useState<HoverTip | null>(null)
+
+  const showTip = (sector: SectorGeometry, status: ProjectStatus, value: number) => {
+    const { cx = 0, cy = 0, midAngle = 0, outerRadius = 0 } = sector
+    // Recharts measures angles counter-clockwise from 3 o'clock.
+    const rad = (-midAngle * Math.PI) / 180
+    const side = Math.cos(rad) >= 0 ? 'right' : 'left'
+    // Past the ring's full width, so it can never overlap the donut.
+    const x = cx + (side === 'right' ? 1 : -1) * (outerRadius + RING_GAP)
+    // Same height as the segment, kept inside the chart box.
+    const y = Math.min(Math.max(cy + outerRadius * Math.sin(rad), 22), cy * 2 - 22)
+    setTip({ status, value, x, y, side })
+  }
+
   const data = CHART_ORDER.map((status) => ({
     name: status,
     value: stats[status],
@@ -47,13 +67,17 @@ export default function StatusChart() {
                   data={drawn}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius="62%"
-                  outerRadius="95%"
+                  innerRadius="52%"
+                  outerRadius="80%" // leaves room beside the ring for the tooltip
                   paddingAngle={2} // the 2px surface gap between segments
                   stroke="none"
                   cornerRadius={4}
                   // click a segment to filter the list; click it again to clear
                   onClick={(_segment, index: number) => toggle(drawn[index].name)}
+                  onMouseEnter={(sector: SectorGeometry, index: number) =>
+                    showTip(sector, drawn[index].name, drawn[index].value)
+                  }
+                  onMouseLeave={() => setTip(null)}
                 >
                   {drawn.map((d) => (
                     <Cell
@@ -64,7 +88,6 @@ export default function StatusChart() {
                     />
                   ))}
                 </Pie>
-                <Tooltip content={<ChartTooltip />} />
               </PieChart>
             </ResponsiveContainer>
 
@@ -73,6 +96,24 @@ export default function StatusChart() {
               <span className="font-display text-2xl font-bold tabular-nums">{stats.total}</span>
               <span className="text-xs text-ink-muted">projects</span>
             </div>
+
+            {/* Hover tooltip: solid surface, above everything, beside the ring */}
+            {tip && (
+              <div
+                role="presentation"
+                className="pointer-events-none absolute z-10 rounded-lg border border-l-[3px] border-line bg-surface px-2.5 py-1.5 shadow-lg"
+                style={{
+                  left: tip.x,
+                  top: tip.y,
+                  transform: `translate(${tip.side === 'right' ? '0' : '-100%'}, -50%)`,
+                  // the left edge carries the status colour (compact: no extra dot)
+                  borderLeftColor: STATUS_COLOR[tip.status],
+                }}
+              >
+                <div className="whitespace-nowrap text-xs text-ink-muted">{tip.status}</div>
+                <div className="text-sm font-semibold tabular-nums">{tip.value}</div>
+              </div>
+            )}
           </div>
 
           {/* Legend with visible values: identity is never colour-only */}
