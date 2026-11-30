@@ -158,6 +158,16 @@ h3 {
 
   /* the open list */
   ::picker(select) {
+    /* Always open DOWNWARD. The browser default flips the list above the field
+       when it thinks it won't fit; we turn that off and instead cap the height
+       to the space below (100% = the area under the field), so a long list
+       scrolls rather than jumping upward. */
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: none;
+    max-block-size: min(100%, 20rem);
+    overflow-y: auto;
+    scrollbar-width: thin; /* slim, themed scrollbar if the list ever scrolls */
+    scrollbar-color: var(--line-input) transparent;
     box-sizing: border-box;
     margin-block: 0.25rem; /* small gap under the button */
     padding: 0.25rem;
