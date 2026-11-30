@@ -4,7 +4,9 @@ import { useAppDispatch, useAppSelector } from './app/hooks'
 import { selectFilteredProjects, selectStats } from './features/projects/selectors'
 import { deleteProject } from './features/projects/projectsSlice'
 import ConfirmDialog from './components/ConfirmDialog'
+import ConnectionBadge from './components/ConnectionBadge'
 import ProjectForm from './components/ProjectForm'
+import { useProjectSocket } from './hooks/useProjectSocket'
 import ProjectTable from './components/ProjectTable'
 import SearchFilter from './components/SearchFilter'
 import type { Project } from './types'
@@ -18,6 +20,7 @@ function App() {
   const dispatch = useAppDispatch()
   const projects = useAppSelector(selectFilteredProjects)
   const stats = useAppSelector(selectStats)
+  const connection = useProjectSocket()
 
   const [form, setForm] = useState<FormState>({ mode: 'closed' })
   const [deleting, setDeleting] = useState<Project | null>(null)
@@ -31,13 +34,16 @@ function App() {
           <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
           <p className="text-sm text-slate-500">{stats.total} projects in total</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setForm({ mode: 'add' })}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          <Plus size={16} /> Add project
-        </button>
+        <div className="flex items-center gap-3">
+          <ConnectionBadge status={connection} />
+          <button
+            type="button"
+            onClick={() => setForm({ mode: 'add' })}
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus size={16} /> Add project
+          </button>
+        </div>
       </header>
 
       <div className="mt-6">

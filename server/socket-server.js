@@ -1,10 +1,70 @@
-// Phase 5 will implement this: a tiny `ws` server that broadcasts random
-// STATUS_UPDATE messages every few seconds.
-// Run with: npm run server
+// Mock real-time server. Run with: npm run server
+//
+// Protocol:
+//   client -> server  { type: 'SYNC', projects: [{ id, status }] }
+//   server -> client  { type: 'STATUS_UPDATE', id, status, timestamp }
+//
+// The server only ever updates projects the client told it about, so it
+// never invents IDs that don't exist in the UI.
 import { WebSocketServer } from 'ws'
 
 const PORT = 8080
+const STATUSES = ['Planning', 'In Progress', 'On Hold', 'Completed']
+const MIN_DELAY = 3000
+const MAX_DELAY = 5000
+
 const wss = new WebSocketServer({ port: PORT })
 
-wss.on('connection', () => console.log('client connected'))
+// Each connected client -> the projects it has told us about (id -> status)
+const clients = new Map()
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
+
+wss.on('connection', (socket) => {
+  clients.set(socket, new Map())
+  console.log(`client connected (${clients.size} total)`)
+
+  socket.on('message', (raw) => {
+    try {
+      const msg = JSON.parse(raw.toString())
+      if (msg.type === 'SYNC' && Array.isArray(msg.projects)) {
+        const known = new Map()
+        for (const p of msg.projects) {
+          if (typeof p?.id === 'string' && STATUSES.includes(p.status)) {
+            known.set(p.id, p.status)
+          }
+        }
+        clients.set(socket, known)
+        console.log(`synced ${known.size} projects`)
+      }
+    } catch {
+      // ignore malformed messages
+    }
+  })
+
+  socket.on('close', () => {
+    clients.delete(socket)
+    console.log(`client disconnected (${clients.size} left)`)
+  })
+})
+
+function tick() {
+  for (const [socket, known] of clients) {
+    if (socket.readyState !== socket.OPEN || known.size === 0) continue
+
+    const id = pick([...known.keys()])
+    const current = known.get(id)
+    const status = pick(STATUSES.filter((s) => s !== current)) // always a real change
+    known.set(id, status)
+
+    socket.send(
+      JSON.stringify({ type: 'STATUS_UPDATE', id, status, timestamp: Date.now() }),
+    )
+    console.log(`-> ${id}: ${current} => ${status}`)
+  }
+  // random delay between updates makes it feel more "live"
+  setTimeout(tick, MIN_DELAY + Math.random() * (MAX_DELAY - MIN_DELAY))
+}
+
+setTimeout(tick, MIN_DELAY)
 console.log(`WebSocket server listening on ws://localhost:${PORT}`)

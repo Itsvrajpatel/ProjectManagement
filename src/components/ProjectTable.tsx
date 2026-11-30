@@ -16,6 +16,10 @@ const formatDate = (iso: string) =>
     day: 'numeric',
   })
 
+// A row counts as "just updated" for a few seconds after a live change.
+const isRecent = (lastUpdated?: number) =>
+  lastUpdated !== undefined && Date.now() - lastUpdated < 2500
+
 export default function ProjectTable({
   projects,
   onEdit,
@@ -43,7 +47,13 @@ export default function ProjectTable({
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
           {projects.map((p) => (
-            <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <tr
+              // Changing the key remounts the row, which replays the flash on every update.
+              key={`${p.id}-${p.lastUpdated ?? 0}`}
+              className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
+                isRecent(p.lastUpdated) ? 'row-flash' : ''
+              }`}
+            >
               <td className="px-4 py-3">
                 <div className="font-medium">{p.name}</div>
                 {p.owner && <div className="text-xs text-slate-500">{p.owner}</div>}

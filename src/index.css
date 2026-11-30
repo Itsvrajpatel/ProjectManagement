@@ -3,6 +3,26 @@
 /* Class-based dark mode (we toggle a `dark` class on <html> in a later phase) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Highlights a table row when a live update changes it */
+@keyframes row-flash {
+  from {
+    background-color: rgb(99 102 241 / 0.3);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.row-flash {
+  animation: row-flash 2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-flash {
+    animation: none;
+  }
+}
+
 body {
   margin: 0;
   @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
