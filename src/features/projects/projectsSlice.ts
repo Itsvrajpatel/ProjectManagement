@@ -3,7 +3,6 @@ import type { PayloadAction } from '@reduxjs/toolkit'
 import { mockProjects } from '../../data/mockProjects'
 import type { Project, ProjectStatus, StatusUpdateMessage } from '../../types'
 
-export type StatusFilter = ProjectStatus | 'All'
 export type SortOption = 'newest' | 'oldest' | 'name'
 
 export interface ActivityItem {
@@ -18,7 +17,7 @@ export interface ActivityItem {
 export interface ProjectsState {
   items: Project[]
   search: string
-  statusFilter: StatusFilter
+  statusFilters: ProjectStatus[] // selected statuses; empty array = show all
   sort: SortOption
   activity: ActivityItem[] // newest first, capped at MAX_ACTIVITY
 }
@@ -51,7 +50,7 @@ export function saveProjects(items: Project[]) {
 const initialState: ProjectsState = {
   items: loadProjects(),
   search: '',
-  statusFilter: 'All',
+  statusFilters: [],
   sort: 'newest',
   activity: [],
 }
@@ -93,8 +92,16 @@ const projectsSlice = createSlice({
     setSearch(state, action: PayloadAction<string>) {
       state.search = action.payload
     },
-    setStatusFilter(state, action: PayloadAction<StatusFilter>) {
-      state.statusFilter = action.payload
+    /** Add the status to the selection, or remove it if already selected. */
+    toggleStatusFilter(state, action: PayloadAction<ProjectStatus>) {
+      const status = action.payload
+      state.statusFilters = state.statusFilters.includes(status)
+        ? state.statusFilters.filter((s) => s !== status)
+        : [...state.statusFilters, status]
+    },
+    /** Replace the whole selection ([] clears it). Used by hover preview and "All". */
+    setStatusFilters(state, action: PayloadAction<ProjectStatus[]>) {
+      state.statusFilters = action.payload
     },
     setSort(state, action: PayloadAction<SortOption>) {
       state.sort = action.payload
@@ -128,7 +135,8 @@ export const {
   updateProject,
   deleteProject,
   setSearch,
-  setStatusFilter,
+  toggleStatusFilter,
+  setStatusFilters,
   setSort,
   updateStatusFromSocket,
 } = projectsSlice.actions

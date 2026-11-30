@@ -8,7 +8,7 @@ const percent = (part: number, whole: number) =>
 
 export default function StatCards() {
   const stats = useAppSelector(selectStats)
-  const { active, startPreview, endPreview } = useStatusFilter()
+  const { isSelected, startPreview, endPreview } = useStatusFilter()
   const completion = percent(stats.Completed, stats.total)
 
   return (
@@ -46,7 +46,7 @@ export default function StatCards() {
           Hovering one filters the list and lights it up; no click needed. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {CHART_ORDER.map((status) => {
-          const selected = active === status
+          const selected = isSelected(status)
           const color = STATUS_COLOR[status]
           return (
             <div

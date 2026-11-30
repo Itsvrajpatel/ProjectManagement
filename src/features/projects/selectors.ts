@@ -6,7 +6,7 @@ import type { ProjectStatus } from '../../types'
 // Simple "input" selectors: read a slice of state, no computation.
 export const selectAllProjects = (state: RootState) => state.projects.items
 export const selectSearch = (state: RootState) => state.projects.search
-export const selectStatusFilter = (state: RootState) => state.projects.statusFilter
+export const selectStatusFilters = (state: RootState) => state.projects.statusFilters
 export const selectSort = (state: RootState) => state.projects.sort
 export const selectActivity = (state: RootState) => state.projects.activity
 
@@ -15,12 +15,13 @@ export const selectActivity = (state: RootState) => state.projects.activity
  * It only recomputes when one of its inputs changes.
  */
 export const selectFilteredProjects = createSelector(
-  [selectAllProjects, selectSearch, selectStatusFilter, selectSort],
-  (projects, search, statusFilter, sort) => {
+  [selectAllProjects, selectSearch, selectStatusFilters, selectSort],
+  (projects, search, statusFilters, sort) => {
     const query = search.trim().toLowerCase()
 
     const filtered = projects.filter((p) => {
-      const matchesStatus = statusFilter === 'All' || p.status === statusFilter
+      // no statuses selected = everything; otherwise any selected status matches (OR)
+      const matchesStatus = statusFilters.length === 0 || statusFilters.includes(p.status)
       const matchesSearch =
         !query ||
         p.name.toLowerCase().includes(query) ||

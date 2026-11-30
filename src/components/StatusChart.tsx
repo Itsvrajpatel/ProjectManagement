@@ -29,7 +29,7 @@ interface SectorGeometry {
 
 export default function StatusChart() {
   const stats = useAppSelector(selectStats)
-  const { active, toggle, startPreview, endPreview } = useStatusFilter()
+  const { isAll, isSelected, toggle, startPreview, endPreview } = useStatusFilter()
   const [tip, setTip] = useState<HoverTip | null>(null)
 
   const showTip = (sector: SectorGeometry, status: ProjectStatus, value: number) => {
@@ -88,7 +88,7 @@ export default function StatusChart() {
                   }}
                   // The hovered (or selected) segment zooms out from the donut's centre.
                   shape={(props: PieSectorDataItem, index?: string | number) => {
-                    const zoomed = active === drawn[Number(index)]?.name
+                    const zoomed = isSelected(drawn[Number(index)]?.name)
                     return (
                       <g
                         style={{
@@ -107,7 +107,7 @@ export default function StatusChart() {
                       key={d.name}
                       fill={STATUS_COLOR[d.name]}
                       // when a status is selected, fade the other segments
-                      fillOpacity={active === 'All' || active === d.name ? 1 : 0.3}
+                      fillOpacity={isAll || isSelected(d.name) ? 1 : 0.3}
                     />
                   ))}
                 </Pie>
@@ -143,7 +143,7 @@ export default function StatusChart() {
           {/* The legend doubles as the keyboard-accessible way to filter */}
           <ul className="mt-3 grid grid-cols-2 gap-1 text-sm">
             {data.map((d) => {
-              const selected = active === d.name
+              const selected = isSelected(d.name)
               return (
                 <li key={d.name}>
                   <button

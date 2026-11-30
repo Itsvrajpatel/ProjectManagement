@@ -5,16 +5,13 @@ import {
   selectSearch,
   selectSort,
   selectStatusCounts,
-  selectStatusFilter,
 } from '../features/projects/selectors'
-import {
-  setSearch,
-  setSort,
-  setStatusFilter,
-} from '../features/projects/projectsSlice'
-import type { SortOption, StatusFilter } from '../features/projects/projectsSlice'
+import { setSearch, setSort } from '../features/projects/projectsSlice'
+import type { SortOption } from '../features/projects/projectsSlice'
 import { useDebounce } from '../hooks/useDebounce'
+import { useStatusFilter } from '../hooks/useStatusFilter'
 import { PROJECT_STATUSES } from '../types'
+import type { ProjectStatus } from '../types'
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'newest', label: 'Newest first' },
@@ -25,7 +22,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 export default function SearchFilter() {
   const dispatch = useAppDispatch()
   const search = useAppSelector(selectSearch)
-  const statusFilter = useAppSelector(selectStatusFilter)
+  const { selected, isAll, isSelected, toggle, clear } = useStatusFilter()
   const sort = useAppSelector(selectSort)
   const counts = useAppSelector(selectStatusCounts)
 
@@ -39,17 +36,13 @@ export default function SearchFilter() {
   }, [debouncedInput, dispatch])
 
   const total = PROJECT_STATUSES.reduce((sum, s) => sum + counts[s], 0)
-  const chips: { value: StatusFilter; label: string; count: number }[] = [
-    { value: 'All', label: 'All', count: total },
-    ...PROJECT_STATUSES.map((s) => ({ value: s, label: s, count: counts[s] })),
-  ]
 
-  const hasFilters = input !== '' || statusFilter !== 'All'
+  const hasFilters = input !== '' || selected.length > 0
 
   const clearFilters = () => {
     setInput('')
     dispatch(setSearch('')) // reset immediately, no need to wait for debounce
-    dispatch(setStatusFilter('All'))
+    clear()
   }
 
   return (
@@ -84,25 +77,32 @@ export default function SearchFilter() {
         </select>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {chips.map((c) => {
-          const active = statusFilter === c.value
-          return (
-            <button
-              key={c.value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => dispatch(setStatusFilter(c.value))}
-              className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
-                active
-                  ? 'border-brand-600 bg-brand-600 text-white'
-                  : 'border-line-input bg-surface text-ink-muted hover:border-brand-400'
-              }`}
-            >
-              {c.label} <span className="opacity-70">{c.count}</span>
-            </button>
-          )
-        })}
+      {/* Status chips are multi-select: pick any combination. "All" = none picked. */}
+      <div role="group" aria-label="Filter by status" className="flex flex-wrap items-center gap-2">
+        {[
+          { key: 'All', label: 'All', count: total, active: isAll, onClick: clear },
+          ...PROJECT_STATUSES.map((s: ProjectStatus) => ({
+            key: s,
+            label: s,
+            count: counts[s],
+            active: isSelected(s),
+            onClick: () => toggle(s),
+          })),
+        ].map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            aria-pressed={c.active}
+            onClick={c.onClick}
+            className={`rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
+              c.active
+                ? 'border-brand-600 bg-brand-600 text-white'
+                : 'border-line-input bg-surface text-ink-muted hover:border-brand-400'
+            }`}
+          >
+            {c.label} <span className="opacity-70">{c.count}</span>
+          </button>
+        ))}
 
         {hasFilters && (
           <button
