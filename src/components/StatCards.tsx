@@ -8,7 +8,7 @@ const percent = (part: number, whole: number) =>
 
 export default function StatCards() {
   const stats = useAppSelector(selectStats)
-  const { active, toggle } = useStatusFilter()
+  const { active, startPreview, endPreview } = useStatusFilter()
   const completion = percent(stats.Completed, stats.total)
 
   return (
@@ -43,19 +43,24 @@ export default function StatCards() {
       </div>
 
       {/* One card per status (same order and colours as the donut).
-          Each is a toggle: it filters the list and lights up when active. */}
+          Hovering one filters the list and lights it up; no click needed. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {CHART_ORDER.map((status) => {
           const selected = active === status
           const color = STATUS_COLOR[status]
           return (
-            <button
+            <div
               key={status}
-              type="button"
-              onClick={() => toggle(status)}
-              aria-pressed={selected}
-              aria-label={`Filter by ${status}: ${stats[status]} projects`}
-              className={`flex flex-col justify-between rounded-xl border bg-surface p-3 text-left transition-colors hover:bg-surface-2 sm:p-4 ${
+              // Hover (or keyboard focus) previews the filter; leaving restores it.
+              // Same behaviour as hovering a donut segment.
+              role="group"
+              tabIndex={0}
+              onMouseEnter={() => startPreview(status)}
+              onMouseLeave={endPreview}
+              onFocus={() => startPreview(status)}
+              onBlur={endPreview}
+              aria-label={`${status}: ${stats[status]} projects. Hover or focus to filter the list.`}
+              className={`flex cursor-default flex-col justify-between rounded-xl border bg-surface p-3 text-left transition-colors sm:p-4 ${
                 selected ? 'border-transparent bg-surface-2' : 'border-line'
               }`}
               // a ring in the status colour marks the selected card
@@ -80,7 +85,7 @@ export default function StatCards() {
                   {percent(stats[status], stats.total)}% of total
                 </div>
               </div>
-            </button>
+            </div>
           )
         })}
       </div>
