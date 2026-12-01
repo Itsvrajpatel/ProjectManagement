@@ -8,6 +8,7 @@ import {
 } from '../features/projects/selectors'
 import { setSearch, setSort } from '../features/projects/projectsSlice'
 import type { SortOption } from '../features/projects/projectsSlice'
+import InlineSelect from './InlineSelect'
 import { useDebounce } from '../hooks/useDebounce'
 import { useStatusFilter } from '../hooks/useStatusFilter'
 import { PROJECT_STATUSES } from '../types'
@@ -63,11 +64,22 @@ export default function SearchFilter() {
           />
         </div>
 
+        {/* Phones: the list opens in the page flow, so the chips and table below
+            move down instead of being covered. */}
+        <InlineSelect
+          label="Sort projects"
+          value={sort}
+          options={SORT_OPTIONS}
+          onChange={(value) => dispatch(setSort(value))}
+          className="sm:hidden"
+        />
+
+        {/* sm and up: the regular themed dropdown that floats over the page. */}
         <select
           value={sort}
           onChange={(e) => dispatch(setSort(e.target.value as SortOption))}
           aria-label="Sort projects"
-          className="rounded-lg border border-line-input bg-surface px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30"
+          className="hidden rounded-lg border border-line-input bg-surface px-3 py-2 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/30 sm:inline-flex"
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
