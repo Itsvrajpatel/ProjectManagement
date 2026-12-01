@@ -115,7 +115,9 @@ function App() {
               {/* Side column: chart and live activity (side by side on tablets) */}
               <aside
                 aria-label="Insights"
-                className="grid content-start items-start gap-6 md:grid-cols-2 xl:grid-cols-1"
+                // Phones: chart + live activity come first, above the project list.
+                // From `md` up they return to their usual place (below / beside it).
+                className="order-first grid content-start items-start gap-6 md:order-none md:grid-cols-2 xl:grid-cols-1"
               >
                 <StatusChart />
                 <ActivityFeed />
