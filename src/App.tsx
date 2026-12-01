@@ -56,16 +56,20 @@ function App() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <ConnectionBadge status={connection} />
+          {/* Phones: "Add project" comes first, then the connection status.
+              From `sm` up the order is status, theme, "Add project". */}
+          <div className="order-2 sm:order-1">
+            <ConnectionBadge status={connection} />
+          </div>
           {/* Phones: pinned to the header's top-right corner. From `sm` up it
               drops back into the controls row. */}
-          <div className="absolute right-0 top-0 sm:static">
+          <div className="absolute right-0 top-0 sm:static sm:order-2">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
           </div>
           <button
             type="button"
             onClick={() => setForm({ mode: 'add' })}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
+            className="order-1 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-700 sm:order-3"
           >
             <Plus size={16} /> Add project
           </button>
