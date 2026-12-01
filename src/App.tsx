@@ -45,8 +45,8 @@ function App() {
       </a>
 
       {/* Header: one clear title, one primary action, quiet utilities */}
-      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <header className="relative flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="pr-12 sm:pr-0">
           <p className="text-xs font-medium uppercase tracking-widest text-accent">
             Workspace overview
           </p>
@@ -57,7 +57,11 @@ function App() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ConnectionBadge status={connection} />
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          {/* Phones: pinned to the header's top-right corner. From `sm` up it
+              drops back into the controls row. */}
+          <div className="absolute right-0 top-0 sm:static">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
           <button
             type="button"
             onClick={() => setForm({ mode: 'add' })}
