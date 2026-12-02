@@ -4,21 +4,25 @@ A responsive project-management dashboard built with **React 19, TypeScript, Red
 
 No production backend is needed: data is mock data persisted in `localStorage`, and a tiny Node `ws` server plays the role of the real-time service.
 
-![Dashboard in light mode](docs/screenshots/dashboard-light.png)
+<img width="1917" height="902" alt="image" src="https://github.com/user-attachments/assets/0cfc194c-bfa8-4f68-b6ab-61970d66c7dd" />
 
 ## Screenshots
 
 | Dark mode | Multi-select filters |
 | --- | --- |
-| ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) | ![Two statuses selected: KPI cards ringed, donut segments zoomed, list filtered](docs/screenshots/filters-multi-select.png) |
+| <img width="1440" height="1010" alt="dashboard-dark" src="https://github.com/user-attachments/assets/b069969a-ae50-4132-b6c6-0cc8eba98139" />
+ | <img width="1440" height="900" alt="filters-multi-select" src="https://github.com/user-attachments/assets/a8cfb017-912e-4bbf-a38a-e94813878f0d" />
+|
 | Same layout, own validated dark palette. Rows flash when a live update changes them. | Planning + On Hold selected: the chips, KPI cards, donut and list all stay in sync. |
 
 | Add / edit project | Mobile |
 | --- | --- |
-| ![Add project dialog](docs/screenshots/add-project-modal.png) | <img src="docs/screenshots/mobile-dark.png" alt="Mobile layout in dark mode" width="260"> |
+| <img width="1440" height="900" alt="add-project-modal" src="https://github.com/user-attachments/assets/f7f76c7a-b237-4fcd-a111-63b89b84e03a" />
+ | <img width="750" height="3000" alt="mobile-dark" src="https://github.com/user-attachments/assets/e79cdafb-2db6-455e-97f4-66a14d64de8d" />
+ |
 | One accessible dialog for both add and edit, with validation. | Stacked layout: KPIs, then chart and live activity, then the list as cards. |
 
-<img src="docs/screenshots/mobile-sort-open.png" alt="Mobile sort dropdown open, pushing the filter chips down" width="260">
+<img width="750" height="1280" alt="mobile-sort-open" src="https://github.com/user-attachments/assets/390da143-5315-416f-9e32-0e0de507950b" />
 
 On phones the sort dropdown opens **in the page flow**, pushing the chips and list down instead of covering them. On desktop it is a regular floating dropdown.
 
