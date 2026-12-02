@@ -4,27 +4,33 @@ A responsive project-management dashboard built with **React 19, TypeScript, Red
 
 No production backend is needed: data is mock data persisted in `localStorage`, and a tiny Node `ws` server plays the role of the real-time service.
 
-<img width="1917" height="902" alt="image" src="https://github.com/user-attachments/assets/0cfc194c-bfa8-4f68-b6ab-61970d66c7dd" />
+<img src="https://github.com/user-attachments/assets/0cfc194c-bfa8-4f68-b6ab-61970d66c7dd" alt="Dashboard in light mode" width="560">
 
 ## Screenshots
 
-| Dark mode | Multi-select filters |
-| --- | --- |
-| <img width="1440" height="1010" alt="dashboard-dark" src="https://github.com/user-attachments/assets/b069969a-ae50-4132-b6c6-0cc8eba98139" />
- | <img width="1440" height="900" alt="filters-multi-select" src="https://github.com/user-attachments/assets/a8cfb017-912e-4bbf-a38a-e94813878f0d" />
-|
-| Same layout, own validated dark palette. Rows flash when a live update changes them. | Planning + On Hold selected: the chips, KPI cards, donut and list all stay in sync. |
+### Dark mode
 
-| Add / edit project | Mobile |
-| --- | --- |
-| <img width="1440" height="900" alt="add-project-modal" src="https://github.com/user-attachments/assets/f7f76c7a-b237-4fcd-a111-63b89b84e03a" />
- | <img width="750" height="3000" alt="mobile-dark" src="https://github.com/user-attachments/assets/e79cdafb-2db6-455e-97f4-66a14d64de8d" />
- |
-| One accessible dialog for both add and edit, with validation. | Stacked layout: KPIs, then chart and live activity, then the list as cards. |
+<img src="https://github.com/user-attachments/assets/b069969a-ae50-4132-b6c6-0cc8eba98139" alt="Dashboard in dark mode" width="400">
 
-<img width="750" height="1280" alt="mobile-sort-open" src="https://github.com/user-attachments/assets/390da143-5315-416f-9e32-0e0de507950b" />
+Same layout, own validated dark palette. Rows flash when a live update changes them.
 
-On phones the sort dropdown opens **in the page flow**, pushing the chips and list down instead of covering them. On desktop it is a regular floating dropdown.
+### Multi-select filters
+
+<img src="https://github.com/user-attachments/assets/a8cfb017-912e-4bbf-a38a-e94813878f0d" alt="Two statuses selected: KPI cards ringed, donut segments zoomed, list filtered" width="400">
+
+Planning + On Hold selected: the chips, KPI cards, donut and list all stay in sync.
+
+### Add / edit project
+
+<img src="https://github.com/user-attachments/assets/f7f76c7a-b237-4fcd-a111-63b89b84e03a" alt="Add project dialog" width="300">
+
+One accessible dialog for both add and edit, with validation.
+
+### Mobile
+
+<img src="https://github.com/user-attachments/assets/e79cdafb-2db6-455e-97f4-66a14d64de8d" alt="Mobile layout in dark mode" width="180"> <img src="https://github.com/user-attachments/assets/390da143-5315-416f-9e32-0e0de507950b" alt="Mobile sort dropdown open, pushing the filter chips down" width="180">
+
+Stacked layout: KPIs, then chart and live activity, then the list as cards. On phones the sort dropdown opens **in the page flow**, pushing the chips and list down instead of covering them. On desktop it is a regular floating dropdown.
 
 ## Features
 
