@@ -7,6 +7,18 @@ export const PROJECT_STATUSES = [
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
 
+/**
+ * Allowed status changes for live (WebSocket) updates.
+ * Planning -> In Progress -> Completed, with On Hold as a pause in between.
+ * Completed is final: no further changes.
+ */
+export const STATUS_TRANSITIONS: Record<ProjectStatus, readonly ProjectStatus[]> = {
+  Planning: ['In Progress'],
+  'In Progress': ['On Hold', 'Completed'],
+  'On Hold': ['In Progress'],
+  Completed: [],
+}
+
 export interface Project {
   id: string
   name: string

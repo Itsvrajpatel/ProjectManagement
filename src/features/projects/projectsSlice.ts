@@ -1,6 +1,7 @@
 import { createSlice, nanoid } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { mockProjects } from '../../data/mockProjects'
+import { STATUS_TRANSITIONS } from '../../types'
 import type { Project, ProjectStatus, StatusUpdateMessage } from '../../types'
 
 export type SortOption = 'newest' | 'oldest' | 'name'
@@ -111,8 +112,10 @@ const projectsSlice = createSlice({
     updateStatusFromSocket(state, action: PayloadAction<StatusUpdateMessage>) {
       const { id, status, timestamp } = action.payload
       const project = state.items.find((p) => p.id === id)
-      // Ignore unknown ids (e.g. deleted locally) and no-op changes.
+      // Ignore unknown ids (e.g. deleted locally), no-op changes, and any
+      // change that isn't an allowed step (Completed is final).
       if (!project || project.status === status) return
+      if (!STATUS_TRANSITIONS[project.status].includes(status)) return
 
       state.activity.unshift({
         id: nanoid(),

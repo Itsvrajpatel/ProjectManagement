@@ -8,8 +8,16 @@
 // never invents IDs that don't exist in the UI.
 import { WebSocketServer } from 'ws'
 
-const PORT = 8080
+// Hosts like Render/Railway tell us which port to use via PORT.
+const PORT = Number(process.env.PORT) || 8080
 const STATUSES = ['Planning', 'In Progress', 'On Hold', 'Completed']
+// Allowed next statuses. Completed is final.
+const TRANSITIONS = {
+  Planning: ['In Progress'],
+  'In Progress': ['On Hold', 'Completed'],
+  'On Hold': ['In Progress'],
+  Completed: [],
+}
 const MIN_DELAY = 3000
 const MAX_DELAY = 5000
 
@@ -50,11 +58,17 @@ wss.on('connection', (socket) => {
 
 function tick() {
   for (const [socket, known] of clients) {
-    if (socket.readyState !== socket.OPEN || known.size === 0) continue
+    if (socket.readyState !== socket.OPEN) continue
 
-    const id = pick([...known.keys()])
+    // Only projects that can still move (Completed ones are skipped).
+    const movable = [...known.keys()].filter(
+      (id) => TRANSITIONS[known.get(id)].length > 0,
+    )
+    if (movable.length === 0) continue
+
+    const id = pick(movable)
     const current = known.get(id)
-    const status = pick(STATUSES.filter((s) => s !== current)) // always a real change
+    const status = pick(TRANSITIONS[current])
     known.set(id, status)
 
     socket.send(
