@@ -39,17 +39,34 @@ export function useProjectSocket(): ConnectionStatus {
     let attempt = 0
     let disposed = false // set on unmount so we don't reconnect afterwards
 
+    // Tell the server which projects exist (and their current status) so it
+    // only updates real ones and picks valid next steps.
+    const snapshot = () =>
+      store
+        .getState()
+        .projects.items.map(({ id, status }) => ({ id, status }))
+    let lastSynced = ''
+    const sendSync = () => {
+      if (socket?.readyState !== WebSocket.OPEN) return
+      const projects = snapshot()
+      const key = JSON.stringify(projects)
+      if (key === lastSynced) return
+      lastSynced = key
+      socket.send(JSON.stringify({ type: 'SYNC', projects }))
+    }
+
+    // Re-sync whenever a project is added/deleted or its status is changed
+    // manually, otherwise the server works from stale data.
+    const unsubscribe = store.subscribe(sendSync)
+
     const connect = () => {
       socket = new WebSocket(WS_URL)
 
       socket.onopen = () => {
         attempt = 0 // success: reset the backoff
         setStatus('connected')
-        // Tell the server which projects exist so it only updates real ones.
-        const projects = store
-          .getState()
-          .projects.items.map(({ id, status }) => ({ id, status }))
-        socket?.send(JSON.stringify({ type: 'SYNC', projects }))
+        lastSynced = '' // new connection: server has nothing yet
+        sendSync()
       }
 
       socket.onmessage = (event) => {
@@ -79,6 +96,7 @@ export function useProjectSocket(): ConnectionStatus {
     // Cleanup: stop retrying and close the socket (prevents leaks and duplicates).
     return () => {
       disposed = true
+      unsubscribe()
       clearTimeout(retryTimer)
       socket?.close()
     }
