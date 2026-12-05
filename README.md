@@ -105,6 +105,32 @@ Running only `npm run dev` also works: the app is fully usable and the badge sho
 
 ## Architecture
 
+### Architecture flow
+
+```mermaid
+flowchart TB
+  MAIN["main.tsx<br/>Redux Provider + ThemeProvider"] --> APP["App"]
+
+  subgraph Client["Browser (React + TypeScript + Vite)"]
+    APP --> HOOK["useProjectSocket<br/>WebSocket client"]
+    APP --> VIEW["UI components<br/>Header, StatCards, SearchFilter,<br/>ProjectTable, StatusChart, ActivityFeed"]
+    VIEW --> FORMS["ProjectForm / ConfirmDialog<br/>(built on Modal)"]
+    VIEW -->|"dispatch actions"| STORE[("Redux Toolkit store<br/>projects slice")]
+    FORMS -->|"add, edit, delete"| STORE
+    HOOK -->|"updateStatusFromSocket"| STORE
+    STORE -->|"memoized selectors"| VIEW
+    STORE <-->|"persist / hydrate"| LS[("localStorage")]
+  end
+
+  subgraph Backend["Mock backend"]
+    WS["server/socket-server.js<br/>Node + ws"]
+  end
+
+  HOOK <-->|"WebSocket: SYNC / STATUS_UPDATE"| WS
+```
+
+The app is a single-page React client with one Redux store as the source of truth. User actions and live WebSocket events both end up as dispatched actions on the same slice, and every component reads its data back through memoized selectors. The only server is a small Node WebSocket process that pushes simulated status changes.
+
 ### Data flow
 
 ```mermaid
